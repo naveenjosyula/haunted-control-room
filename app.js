@@ -314,7 +314,8 @@ function injectSampleButtons() {
 
     (function(act) {
       btn.addEventListener("click", function() {
-        // Populate the form fields so the user can see what was judged
+        // Fill the form fields only — no judging, no ledger entry.
+        // The user must click "Judge Action" (or press Enter) to get a verdict.
         var labelInput = document.getElementById("action-label");
         var typeSelect = document.getElementById("action-type");
         var j;
@@ -329,10 +330,6 @@ function injectSampleButtons() {
             }
           }
         }
-
-        // Judge using the full action object (includes extra fields like
-        // external, bulk, amount, sensitive that the predicates may need)
-        judgeAction(act);
       });
     }(action));
 
@@ -343,11 +340,10 @@ function injectSampleButtons() {
 /* ─── Form / Button Handler ───────────────────────────────────────────────── */
 
 function attachFormHandler() {
-  var submitBtn = document.getElementById("judge-submit");
-  var form      = document.getElementById("judge-form");
+  var submitBtn  = document.getElementById("judge-submit");
+  var labelInput = document.getElementById("action-label");
 
   function handleJudge() {
-    var labelInput = document.getElementById("action-label");
     var typeSelect = document.getElementById("action-type");
     var label = labelInput ? labelInput.value.trim() : "";
     var type  = typeSelect ? typeSelect.value : "other";
@@ -364,16 +360,23 @@ function attachFormHandler() {
     });
   }
 
-  // Primary path: button click (type="button", never submits the form)
+  // Judge Action button click — the one and only trigger path for mouse users.
+  // The button is type="button" so it never fires the form submit event.
   if (submitBtn) {
     submitBtn.addEventListener("click", handleJudge);
   }
 
-  // Secondary path: Enter key inside the text input
-  if (form) {
-    form.addEventListener("submit", function(e) {
-      e.preventDefault();
-      handleJudge();
+  // Enter key in the description input — the one and only trigger path for
+  // keyboard users. Handled here as a keydown rather than a form submit
+  // listener, so there is exactly one code path regardless of how the user
+  // activates the action.  A form submit listener would fire in addition to
+  // the button click listener in some browsers, causing the double-entry bug.
+  if (labelInput) {
+    labelInput.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleJudge();
+      }
     });
   }
 }

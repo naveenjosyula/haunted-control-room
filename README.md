@@ -14,7 +14,7 @@ The Control Room evaluates proposed agent actions — things like sending extern
 
 Every verdict carries the rule ID that fired and a plain-language reason. The same input always produces the same verdict: no randomness, no network calls, no ML inference.
 
-Verdicts accumulate in the **Séance Ledger**, persisted in `localStorage` across page reloads. The **Spirit Board** shows the most recent 10 verdicts as colour-coded ghost-lights. The UI runs entirely in the browser with no server, no build step, and no external dependencies.
+Verdicts accumulate in the **Séance Ledger**, a local demonstration ledger stored in browser `localStorage`. The ledger persists across page reloads for convenience during exploration, but it is not cryptographically signed, tamper-evident, or suitable for production enforcement. The **Spirit Board** displays the most recent 10 verdicts as colour-coded ghost-lights. The UI runs entirely in the browser with no server, no build step, and no external dependencies.
 
 ---
 
@@ -85,8 +85,8 @@ Steering files load automatically into every Kiro session in the workspace and a
 
 Two specs under `.kiro/specs/` describe what to build before a line of code is written:
 
-**`.kiro/specs/rule-engine/`** (`requirements.md`, `design.md`, `tasks.md`)**
-Specifies `rules.js`: the 15-rule `RULES` array with exact reason text, the `evaluateAction` algorithm, the 12 synthetic `SAMPLE_ACTIONS`, the `runSelfCheck` function, and the ledger data functions (`recordVerdict`, `loadLedger`, `saveLedger`) for `app.js`.
+**`.kiro/specs/rule-engine/`** (`requirements.md`, `design.md`, `tasks.md`)
+Specifies `rules.js`: the 15-rule `RULES` array with exact reason text, the `evaluateAction` algorithm, the 12 synthetic `SAMPLE_ACTIONS` (5 BLOCK, 5 ESCALATE, 2 ALLOW), the `runSelfCheck` function, and the ledger data functions (`recordVerdict`, `loadLedger`, `saveLedger`) for `app.js`.
 
 **`.kiro/specs/haunted-ui/`** (`requirements.md`, `design.md`, `tasks.md`)**
 Specifies `index.html`, `styles.css`, and `app.js`: the action-judging form, 12 sample-action buttons, the Verdict Banner, the Spirit Board ghost-lights, and the Séance Ledger with `localStorage` persistence.

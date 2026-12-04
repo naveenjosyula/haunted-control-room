@@ -9,8 +9,9 @@
  * write this array when storage is not accessible, so a storage failure can
  * never prevent verdict rendering.
  */
-var _memLedger    = [];
-var _storageOk    = null;   // null = not yet tested, true/false after first probe
+var _memLedger       = [];
+var _storageOk       = null;   // null = not yet tested, true/false after first probe
+var _selectedSample  = null;   // The full sample object when a sample button is clicked; cleared on form edit
 
 function _probeStorage() {
   if (_storageOk !== null) { return _storageOk; }
@@ -314,8 +315,11 @@ function injectSampleButtons() {
 
     (function(act) {
       btn.addEventListener("click", function() {
-        // Fill the form fields only — no judging, no ledger entry.
-        // The user must click "Judge Action" (or press Enter) to get a verdict.
+        // Store the full sample object so handleJudge can use all its fields.
+        _selectedSample = act;
+
+        // Mirror label and type into the form so the user can see what will
+        // be judged and can optionally edit before clicking Judge Action.
         var labelInput = document.getElementById("action-label");
         var typeSelect = document.getElementById("action-type");
         var j;
@@ -342,9 +346,30 @@ function injectSampleButtons() {
 function attachFormHandler() {
   var submitBtn  = document.getElementById("judge-submit");
   var labelInput = document.getElementById("action-label");
+  var typeSelect = document.getElementById("action-type");
+
+  // Clear _selectedSample the moment the user edits the description field,
+  // so a modified label is never silently judged as the original sample.
+  if (labelInput) {
+    labelInput.addEventListener("input", function() {
+      if (_selectedSample &&
+          labelInput.value.trim() !== _selectedSample.label) {
+        _selectedSample = null;
+      }
+    });
+  }
+
+  // Clear _selectedSample when the user changes the type selector manually.
+  if (typeSelect) {
+    typeSelect.addEventListener("change", function() {
+      if (_selectedSample &&
+          typeSelect.value !== _selectedSample.type) {
+        _selectedSample = null;
+      }
+    });
+  }
 
   function handleJudge() {
-    var typeSelect = document.getElementById("action-type");
     var label = labelInput ? labelInput.value.trim() : "";
     var type  = typeSelect ? typeSelect.value : "other";
 
@@ -353,24 +378,35 @@ function attachFormHandler() {
       return;
     }
 
-    judgeAction({
-      id:    "custom-" + Date.now(),
-      label: label,
-      type:  type
-    });
+    var action;
+
+    if (_selectedSample &&
+        _selectedSample.label === label &&
+        _selectedSample.type  === type) {
+      // Form still matches the last-selected sample exactly —
+      // use the full sample object so predicates that check fields
+      // like `external`, `bulk`, `sensitive`, or `amount` fire correctly.
+      action = _selectedSample;
+    } else {
+      // User typed a custom action, or edited the form after selecting a sample.
+      action = {
+        id:    "custom-" + Date.now(),
+        label: label,
+        type:  type
+      };
+    }
+
+    judgeAction(action);
   }
 
   // Judge Action button click — the one and only trigger path for mouse users.
-  // The button is type="button" so it never fires the form submit event.
   if (submitBtn) {
     submitBtn.addEventListener("click", handleJudge);
   }
 
-  // Enter key in the description input — the one and only trigger path for
-  // keyboard users. Handled here as a keydown rather than a form submit
-  // listener, so there is exactly one code path regardless of how the user
-  // activates the action.  A form submit listener would fire in addition to
-  // the button click listener in some browsers, causing the double-entry bug.
+  // Enter key in the description input — keyboard path.
+  // Handled as a keydown (not a form submit listener) so there is exactly one
+  // code path per gesture with no risk of double-fire.
   if (labelInput) {
     labelInput.addEventListener("keydown", function(e) {
       if (e.key === "Enter") {

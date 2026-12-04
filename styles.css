@@ -1,0 +1,478 @@
+/* styles.css — Haunted Control Room
+ * Design system: near-black bg, candle-amber highlights, accent violet #b18cff
+ * No external fonts, images, or CDN assets.
+ * Single-column layout, fully usable at 360 px width.
+ */
+
+/* ─── Design Tokens ───────────────────────────────────────────────────────── */
+
+:root {
+  --bg-base:          #0d0d0f;
+  --bg-surface:       #16151a;
+  --bg-raised:        #1e1c24;
+  --text-primary:     #e8e0d0;
+  --text-muted:       #8a8099;
+  --highlight-amber:  #f0a830;
+  --accent-violet:    #b18cff;
+  --verdict-allow:    #3ecf6e;
+  --verdict-escalate: #f0a830;
+  --verdict-block:    #e0404a;
+
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-sans:  'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono:  'Consolas', 'Courier New', monospace;
+
+  --radius:     6px;
+  --gap:        1.5rem;
+}
+
+/* ─── Reset & Base ────────────────────────────────────────────────────────── */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  padding: 1rem;
+  min-height: 100vh;
+}
+
+@media (min-width: 600px) {
+  body {
+    padding: 2rem;
+  }
+}
+
+/* ─── Layout: Single Column ───────────────────────────────────────────────── */
+
+header, main, footer {
+  max-width: 680px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  margin-top: var(--gap);
+  margin-bottom: var(--gap);
+}
+
+/* ─── Typography ──────────────────────────────────────────────────────────── */
+
+h1 {
+  font-family: var(--font-serif);
+  font-weight: normal;
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  letter-spacing: 0.04em;
+  color: var(--highlight-amber);
+  line-height: 1.2;
+}
+
+h2 {
+  font-family: var(--font-serif);
+  font-weight: normal;
+  font-size: clamp(1.1rem, 3vw, 1.4rem);
+  letter-spacing: 0.04em;
+  color: var(--highlight-amber);
+  margin-bottom: 0.75rem;
+}
+
+.subtitle {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  letter-spacing: 0.02em;
+}
+
+.section-hint {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin-bottom: 0.5rem;
+}
+
+/* ─── Header & Footer ─────────────────────────────────────────────────────── */
+
+header {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--bg-raised);
+}
+
+footer {
+  padding-top: 1rem;
+  border-top: 1px solid var(--bg-raised);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* ─── Sections ────────────────────────────────────────────────────────────── */
+
+section {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--bg-raised);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+/* ─── Lamp-Flicker Animation ──────────────────────────────────────────────── */
+
+@keyframes lamp-flicker {
+  0%,  100% { opacity: 1;    filter: brightness(1); }
+  18%        { opacity: 0.88; filter: brightness(0.92); }
+  22%        { opacity: 1;    filter: brightness(1.04); }
+  60%        { opacity: 0.94; filter: brightness(0.96); }
+  65%        { opacity: 1;    filter: brightness(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flicker {
+    animation: lamp-flicker 4s ease-in-out infinite;
+  }
+}
+
+/* ─── Focus Outlines ──────────────────────────────────────────────────────── */
+
+*:focus-visible {
+  outline: 2px solid var(--accent-violet);
+  outline-offset: 3px;
+}
+
+/* ─── Form ────────────────────────────────────────────────────────────────── */
+
+#judge-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+label {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+input[type="text"],
+select {
+  background-color: var(--bg-raised);
+  color: var(--text-primary);
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  width: 100%;
+  min-width: 0;
+  transition: border-color 0.15s;
+}
+
+input[type="text"]:hover,
+select:hover {
+  border-color: var(--highlight-amber);
+}
+
+input[type="text"]::placeholder {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+select option {
+  background-color: var(--bg-raised);
+  color: var(--text-primary);
+}
+
+/* ─── Buttons ─────────────────────────────────────────────────────────────── */
+
+.btn-primary {
+  background-color: var(--highlight-amber);
+  color: var(--bg-base);
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.6rem 1.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  align-self: flex-start;
+  transition: filter 0.15s;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.12);
+}
+
+.btn-primary:active {
+  filter: brightness(0.9);
+}
+
+/* ─── Sample Action Buttons ───────────────────────────────────────────────── */
+
+#sample-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sample-btn {
+  background-color: var(--bg-raised);
+  color: var(--text-primary);
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius);
+  padding: 0.4rem 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.4;
+  transition: border-color 0.15s, background-color 0.15s;
+  max-width: 100%;
+  word-break: break-word;
+  overflow-wrap: break-word; /* belt-and-suspenders for long action labels */
+}
+
+.sample-btn:hover {
+  background-color: var(--bg-surface);
+  border-color: var(--highlight-amber);
+  color: var(--highlight-amber);
+}
+
+/* ─── Verdict Colours (shared by banner, ledger, spirit board labels) ─────── */
+
+.verdict--allow    { color: var(--verdict-allow); }
+.verdict--escalate { color: var(--verdict-escalate); }
+.verdict--block    { color: var(--verdict-block); }
+
+/* ─── Verdict Banner ──────────────────────────────────────────────────────── */
+
+.verdict-banner {
+  border: 2px solid;
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  min-height: 5rem;
+  transition: background-color 0.25s, border-color 0.25s;
+}
+
+.verdict-banner--idle {
+  background-color: var(--bg-surface);
+  border-color: var(--text-muted);
+  border-style: dashed;
+}
+
+.verdict-banner--allow {
+  background-color: rgba(62, 207, 110, 0.10);
+  border-color: var(--verdict-allow);
+  border-style: solid;
+}
+
+.verdict-banner--escalate {
+  background-color: rgba(240, 168, 48, 0.10);
+  border-color: var(--verdict-escalate);
+  border-style: solid;
+}
+
+.verdict-banner--block {
+  background-color: rgba(224, 64, 74, 0.10);
+  border-color: var(--verdict-block);
+  border-style: solid;
+}
+
+.verdict-banner__header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.4rem;
+  /* Prevent children from causing horizontal overflow at 360 px */
+  min-width: 0;
+  overflow: hidden;
+}
+
+.verdict-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+  /* colour applied via .verdict--* class */
+}
+
+.verdict-word {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  letter-spacing: 0.06em;
+  /* colour applied via .verdict--* class */
+}
+
+.verdict-rule-id {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-left: auto;
+  word-break: break-all;   /* prevents mono ID overflowing narrow viewports */
+}
+
+.verdict-reason {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  line-height: 1.5;
+  margin-top: 0.25rem;
+}
+
+/* Idle state: muted placeholder text */
+.verdict-banner--idle .verdict-word {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-style: italic;
+}
+
+/* ─── Spirit Board ────────────────────────────────────────────────────────── */
+
+#spirit-board {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  align-items: center;
+  min-height: 32px;
+}
+
+.ghost-light {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  margin: 4px;
+  flex-shrink: 0;
+}
+
+.ghost-light--allow {
+  background-color: var(--verdict-allow);
+  box-shadow: 0 0 6px rgba(62, 207, 110, 0.5);
+}
+
+.ghost-light--escalate {
+  background-color: var(--verdict-escalate);
+  box-shadow: 0 0 6px rgba(240, 168, 48, 0.5);
+}
+
+.ghost-light--block {
+  background-color: var(--verdict-block);
+  box-shadow: 0 0 6px rgba(224, 64, 74, 0.5);
+}
+
+/* Remove decorative glow for users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .ghost-light--allow,
+  .ghost-light--escalate,
+  .ghost-light--block {
+    box-shadow: none;
+  }
+}
+
+.ghost-light--empty {
+  background-color: var(--bg-raised);
+  border: 1px solid var(--text-muted);
+}
+
+/* ─── Séance Ledger ───────────────────────────────────────────────────────── */
+
+#ledger-table-wrapper {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 360px;
+  border: 1px solid var(--bg-raised);
+  border-radius: var(--radius);
+  /* Scroll the wrapper, not the page */
+  -webkit-overflow-scrolling: touch;
+}
+
+#ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  min-width: 500px; /* prevents column crush; wrapper handles overflow */
+}
+
+#ledger-table thead {
+  position: sticky;
+  top: 0;
+  background-color: var(--bg-raised);
+  z-index: 1;
+}
+
+#ledger-table th {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--text-muted);
+  white-space: nowrap;
+}
+
+#ledger-table td {
+  padding: 0.5rem 0.75rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--bg-raised);
+}
+
+#ledger-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+#ledger-table tbody tr:hover {
+  background-color: var(--bg-raised);
+}
+
+.ledger-time {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.ledger-verdict {
+  white-space: nowrap;
+}
+
+.ledger-rule {
+  font-family: var(--font-mono);
+  color: var(--accent-violet);
+  white-space: nowrap;
+}
+
+.ledger-action {
+  color: var(--text-primary);
+  min-width: 140px;
+}
+
+.ledger-reason {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.ledger-empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 1.5rem !important;
+  font-style: italic;
+}

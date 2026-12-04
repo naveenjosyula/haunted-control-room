@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Build Log",
+      "trigger": "PostFileSave",
+      "description": "Appends a dated line to .kiro/evidence/build-log.md whenever a file is saved in this workspace.",
+      "action": {
+        "type": "command",
+        "command": "powershell -Command \"$f = '.kiro/evidence/build-log.md'; $dir = Split-Path $f; if (!(Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }; if (!(Test-Path $f)) { Set-Content $f '# Build Log'; Add-Content $f '' }; $ts = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'); $raw = $env:KIRO_HOOK_INPUT | ConvertFrom-Json -ErrorAction SilentlyContinue; $path = if ($raw.path) { $raw.path } else { 'unknown' }; Add-Content $f (\\\"- $ts — saved: $path\\\")\"",
+        "timeout": 15
+      }
+    }
+  ]
+}
